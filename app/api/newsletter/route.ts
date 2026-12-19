@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { adicionarContato, emailValido, resendAtivo, texto } from "@/lib/resend";
+import { adicionarContato, emailValido, resendAtivo, segmentoNewsletter, texto } from "@/lib/resend";
 
 export async function POST(req: Request) {
-  if (!resendAtivo() || !process.env.RESEND_AUDIENCE_ID)
+  if (!resendAtivo() || !segmentoNewsletter())
     return NextResponse.json({ erro: "indisponível" }, { status: 503 });
 
   const d = await req.json().catch(() => ({}));

@@ -32,7 +32,7 @@ Usam a API do Resend. Copie `.env.example` e cadastre as variáveis em Vercel �
 
 - `RESEND_API_KEY` e `RESEND_FROM` (remetente num domínio verificado no Resend)
 - `INDICACOES_PARA`: e-mail que recebe as indicações
-- `RESEND_AUDIENCE_ID`: audience que guarda os inscritos
+- `RESEND_SEGMENT_ID`: segmento do Resend que guarda os inscritos da newsletter (aceita também o nome antigo `RESEND_AUDIENCE_ID`)
 
 Sem essas variáveis, os formulários respondem que ainda não estão ativos e mandam a pessoa para o Direct do Instagram.
 
