@@ -7,7 +7,7 @@ const links: [string, string, string][] = [
   ["/#herois", "Heróis", "/herois"],
   ["/series", "Séries", "/series"],
   ["/quiz", "Quiz", "/quiz"],
-  ["/#indique", "Indique", "/indicacao"],
+  ["/indicar", "Indique", "/indica"],
   ["/sobre", "Sobre", "/sobre"],
 ];
 

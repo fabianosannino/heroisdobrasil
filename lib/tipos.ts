@@ -15,6 +15,9 @@ export const PILARES: Record<Pilar, { titulo: string; texto: string }> = {
   },
 };
 
+export const SLUG_PILAR: Record<Pilar, string> = { Cotidiano: "cotidiano", Construtores: "construtores", "Pelo mundo": "pelo-mundo" };
+export const rotaPilar = (p: Pilar) => `/pilares/${SLUG_PILAR[p]}`;
+
 export type Tipo =
   | "Salvamento"
   | "Educação"

@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: "Heróis do Brasil", template: "%s · Heróis do Brasil" },
   description: descricao,
-  alternates: { canonical: "/" },
+  alternates: { canonical: "/", types: { "application/rss+xml": "/feed.xml" } },
   openGraph: {
     title: "Heróis do Brasil",
     description: "Os brasileiros que fizeram (e fazem) este país — e quase ninguém conhece.",

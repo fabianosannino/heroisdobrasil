@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { herois, heroiDaSemana, PILARES, SITE_URL, type Pilar } from "@/lib/herois";
+import { herois, heroiDaSemana, PILARES, rotaPilar, SITE_URL, type Pilar } from "@/lib/herois";
 import { proximaSerie, dataSerie, heroisDaSerie } from "@/lib/series";
-import { Indicacao } from "@/components/Indicacao";
 import { Placa } from "@/components/Placa";
 import { Explorar } from "@/components/Explorar";
 import { Newsletter } from "@/components/Newsletter";
@@ -9,7 +8,7 @@ import { Newsletter } from "@/components/Newsletter";
 // Recalcula uma vez por dia para trocar o herói da semana e a próxima série.
 export const revalidate = 86400;
 
-const ld = { "@context": "https://schema.org", "@type": "WebSite", name: "Heróis do Brasil", url: SITE_URL, inLanguage: "pt-BR" };
+const ld = { "@context": "https://schema.org", "@type": "WebSite", name: "Heróis do Brasil", url: SITE_URL, inLanguage: "pt-BR", publisher: { "@type": "Organization", name: "Heróis do Brasil", url: SITE_URL, logo: `${SITE_URL}/marca/simbolo.png` } };
 
 export default function Home() {
   const semana = heroiDaSemana();
@@ -58,11 +57,11 @@ export default function Home() {
       <section>
         <div className="mx-auto max-w-6xl px-6 py-14 grid gap-8 md:grid-cols-3">
           {(Object.keys(PILARES) as Pilar[]).map((p) => (
-            <a key={p} href={`/?pilar=${encodeURIComponent(p)}#herois`} className="group block">
+            <Link key={p} href={rotaPilar(p)} className="group block">
               <h2 className="font-serif text-2xl font-bold text-ouro group-hover:underline">{PILARES[p].titulo}</h2>
               <p className="mt-2 text-white/80">{PILARES[p].texto}</p>
               <p className="mt-2 text-sm font-bold text-white/70">{herois.filter((h) => h.pilar === p).length} heróis</p>
-            </a>
+            </Link>
           ))}
         </div>
       </section>
@@ -98,13 +97,17 @@ export default function Home() {
       </section>
 
       <section id="indique" className="bg-ouro text-mataEscura scroll-mt-20">
-        <div className="mx-auto max-w-6xl px-6 py-16">
-          <h2 className="font-serif text-3xl md:text-4xl font-bold">Conhece um herói esquecido?</h2>
-          <p className="mt-4 max-w-2xl text-lg">
-            Conte quem é, onde aconteceu e onde lemos sobre a história. Você recebe um código para acompanhar a checagem até
-            a publicação.
-          </p>
-          <Indicacao />
+        <div className="mx-auto max-w-6xl px-6 py-14 md:flex md:items-center md:justify-between md:gap-10">
+          <div>
+            <h2 className="font-serif text-3xl md:text-4xl font-bold">Conhece um herói esquecido?</h2>
+            <p className="mt-3 max-w-2xl text-lg">
+              Conte quem é, onde aconteceu e onde lemos sobre a história. Você recebe um código para acompanhar a checagem até
+              a publicação.
+            </p>
+          </div>
+          <Link href="/indicar" className="mt-6 inline-block shrink-0 rounded-full bg-mataEscura px-7 py-4 font-bold text-white hover:brightness-125 md:mt-0">
+            Indicar um herói
+          </Link>
         </div>
       </section>
     </main>

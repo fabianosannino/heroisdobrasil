@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { EMAIL_CONTATO, getHeroi, herois, minutosDeLeitura, PILARES, resumo, SITE_URL } from "@/lib/herois";
+import { EMAIL_CONTATO, getHeroi, herois, minutosDeLeitura, PILARES, resumo, rotaPilar, SITE_URL } from "@/lib/herois";
 import { series, dataSerie } from "@/lib/series";
-import { NOME_UF } from "@/lib/mapa";
+import { DE_UF, rotaUF } from "@/lib/mapa";
 import { Placa } from "@/components/Placa";
 import { Retrato } from "@/components/Retrato";
 import { Newsletter } from "@/components/Newsletter";
@@ -76,7 +76,10 @@ export default function PaginaHeroi({ params }: Props) {
       </Link>
 
       <p className="mt-4 text-xs font-bold uppercase tracking-[0.2em] text-ouro">
-        {PILARES[h.pilar].titulo} · Herói nº {h.numero}
+        <Link href={rotaPilar(h.pilar)} className="hover:underline">
+          {PILARES[h.pilar].titulo}
+        </Link>{" "}
+        · Herói nº {h.numero}
       </p>
       <h1 className="mt-3 font-serif text-5xl md:text-6xl font-extrabold leading-[1.05]">{h.nome}</h1>
       <p className="mt-5 max-w-3xl text-xl text-white/85">{h.gancho}</p>
@@ -102,7 +105,11 @@ export default function PaginaHeroi({ params }: Props) {
             ))}
           </dl>
           <p className="mt-4 hidden text-sm text-white/75 md:block">
-            {minutosDeLeitura(h)} min de leitura · {h.fontes.length} fontes · {NOME_UF[h.uf]} · Para sala de aula: {h.salaDeAula}
+            {minutosDeLeitura(h)} min de leitura · {h.fontes.length} fontes ·{" "}
+            <Link href={rotaUF(h.uf)} className="text-ouro underline">
+              Heróis {DE_UF[h.uf]}
+            </Link>{" "}
+            · Para sala de aula: {h.salaDeAula}
           </p>
         </section>
       </div>

@@ -30,3 +30,11 @@ Nos arquivos recebidos, alguns estilos vieram trocados entre personagens. A corr
 - Heróis do Cotidiano 02 a 10: vieram corretos.
 
 Não foram incluídos os testes iniciais nem a foto de referência de Heley (fotografia real, sem licença).
+
+## Marca
+
+    acervo/marca/logo-fundo-verde.png      logo horizontal sobre verde
+    acervo/marca/logo-transparente.png     logo horizontal para fundo escuro
+    acervo/marca/simbolo-fundo-verde.png   símbolo (perfil das redes, ícone do site)
+
+No site: `public/marca/logo.png` (cabeçalho), `public/marca/simbolo.png` e os ícones `app/icon.png` e `app/apple-icon.png`.

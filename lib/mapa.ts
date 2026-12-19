@@ -19,3 +19,13 @@ export const NOME_UF: Record<UF, string> = {
   PA: "Pará", PB: "Paraíba", PE: "Pernambuco", PI: "Piauí", PR: "Paraná", RJ: "Rio de Janeiro", RN: "Rio Grande do Norte",
   RO: "Rondônia", RR: "Roraima", RS: "Rio Grande do Sul", SC: "Santa Catarina", SE: "Sergipe", SP: "São Paulo", TO: "Tocantins",
 };
+
+/** "Heróis da Bahia", "de Minas Gerais", "do Pará": o nome do estado com a preposição certa. */
+export const DE_UF: Record<UF, string> = {
+  AC: "do Acre", AL: "de Alagoas", AM: "do Amazonas", AP: "do Amapá", BA: "da Bahia", CE: "do Ceará", DF: "do Distrito Federal",
+  ES: "do Espírito Santo", GO: "de Goiás", MA: "do Maranhão", MG: "de Minas Gerais", MS: "de Mato Grosso do Sul", MT: "de Mato Grosso",
+  PA: "do Pará", PB: "da Paraíba", PE: "de Pernambuco", PI: "do Piauí", PR: "do Paraná", RJ: "do Rio de Janeiro", RN: "do Rio Grande do Norte",
+  RO: "de Rondônia", RR: "de Roraima", RS: "do Rio Grande do Sul", SC: "de Santa Catarina", SE: "de Sergipe", SP: "de São Paulo", TO: "do Tocantins",
+};
+
+export const rotaUF = (uf: UF) => `/estados/${uf.toLowerCase()}`;
