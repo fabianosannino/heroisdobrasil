@@ -6,7 +6,7 @@ const links = [
   ["/#herois", "Heróis"],
   ["/series", "Séries no calendário"],
   ["/quiz", "Quiz da semana"],
-  ["/#indique", "Indique um herói"],
+  ["/indicar", "Indique um herói"],
   ["/sobre", "Sobre e critérios"],
   ["/privacidade", "Privacidade"],
 ];

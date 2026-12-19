@@ -1,11 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { Heroi, Pilar, Tipo, UF } from "@/lib/tipos";
 import { PILARES } from "@/lib/tipos";
 import { GRADE, NOME_UF } from "@/lib/mapa";
-import { Retrato } from "./Retrato";
+import { CartaoHeroi } from "./CartaoHeroi";
 
 type Item = Pick<Heroi, "slug" | "nome" | "pilar" | "tipos" | "uf" | "seculo" | "gancho" | "epoca" | "numero" | "retrato" | "ficha">;
 
@@ -156,7 +155,7 @@ export function Explorar({ herois }: { herois: Item[] }) {
           </div>
           <p className="mt-3 text-xs text-white/75">
             Quanto mais dourado, mais heróis. Estados em cinza ainda não têm nenhum.{" "}
-            <a href="#indique" className="font-bold text-ouro underline">
+            <a href="/indicar" className="font-bold text-ouro underline">
               Indique um
             </a>
           </p>
@@ -212,21 +211,7 @@ export function Explorar({ herois }: { herois: Item[] }) {
         <ul className="mt-6 grid gap-3 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
           {visiveis.map((h) => (
             <li key={h.slug}>
-              <Link
-                href={`/herois/${h.slug}`}
-                className="group flex h-full items-center gap-4 overflow-hidden rounded-xl border border-white/15 bg-mataEscura/40 p-3 hover:border-ouro sm:block sm:p-0"
-              >
-                <div className="w-20 shrink-0 overflow-hidden rounded sm:w-auto sm:rounded-none">
-                  <Retrato heroi={h as Heroi} className="transition duration-300 group-hover:scale-[1.03]" />
-                </div>
-                <div className="min-w-0 sm:p-5">
-                  <p className="text-xs font-bold text-ouro">
-                    Nº {h.numero} · {h.epoca}
-                  </p>
-                  <h3 className="mt-1 font-serif text-xl font-bold group-hover:text-ouro sm:mt-2 sm:text-2xl">{h.nome}</h3>
-                  <p className="mt-1 text-sm text-white/80 sm:mt-2 sm:text-base">{h.ficha.feito}.</p>
-                </div>
-              </Link>
+              <CartaoHeroi heroi={h} />
             </li>
           ))}
         </ul>
@@ -242,7 +227,7 @@ export function Explorar({ herois }: { herois: Item[] }) {
         {lista.length === 0 && (
           <p className="mt-6 text-white/80">
             Nenhum herói com esses filtros ainda.{" "}
-            <a href="#indique" className="font-bold text-ouro underline">
+            <a href="/indicar" className="font-bold text-ouro underline">
               Indique um
             </a>
             .
