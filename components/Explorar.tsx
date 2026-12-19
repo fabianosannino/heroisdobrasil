@@ -115,7 +115,7 @@ export function Explorar({ herois }: { herois: Item[] }) {
 
   return (
     <div className="grid gap-10 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
-      <aside className="min-w-0 lg:sticky lg:top-24 lg:self-start lg:rounded-xl lg:border lg:border-white/15 lg:bg-mataEscura/40 lg:p-5">
+      <aside className="min-w-0 lg:sticky lg:top-28 lg:self-start lg:rounded-xl lg:border lg:border-white/15 lg:bg-mataEscura/40 lg:p-5">
         <button
           type="button"
           onClick={() => setMapaAberto(!mapaAberto)}
@@ -135,7 +135,7 @@ export function Explorar({ herois }: { herois: Item[] }) {
             {(Object.keys(GRADE) as UF[]).map((u) => {
               const [c, l] = GRADE[u];
               const n = contagem[u] ?? 0;
-              const tom = n === 0 ? "bg-white/10 text-white/70" : n / maximo > 0.6 ? "bg-ouro text-mataEscura" : n / maximo > 0.3 ? "bg-[#b8861b] text-mataEscura" : "bg-[#7a5a0e] text-white";
+              const tom = n === 0 ? "bg-white/10 text-white/70" : n / maximo > 0.6 ? "bg-ouro text-mataEscura" : n / maximo > 0.3 ? "bg-ouro/80 text-mataEscura" : "bg-ouro/25 text-marfim";
               return (
                 <button
                   key={u}

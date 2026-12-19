@@ -5,10 +5,12 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        mata: "#103a2c",
-        mataEscura: "#0b2b20",
-        ouro: "#e0a526",
+        marfim: "#FBEED3",
+        mata: "#0B3E2C",
+        mataEscura: "#082F22",
+        ouro: "#F9A81C",
       },
+      textColor: { white: "#FBEED3" },
       fontFamily: {
         serif: ["var(--font-serif)", "Georgia", "serif"],
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],

@@ -37,4 +37,4 @@ Não foram incluídos os testes iniciais nem a foto de referência de Heley (fot
     acervo/marca/logo-transparente.png     logo horizontal para fundo escuro
     acervo/marca/simbolo-fundo-verde.png   símbolo (perfil das redes, ícone do site)
 
-No site: `public/marca/logo.png` (cabeçalho), `public/marca/simbolo.png` e os ícones `app/icon.png` e `app/apple-icon.png`.
+No site, a matriz aprovada é `public/marca/logo.svg` (cabeçalho e rodapé). As imagens de compartilhamento usam `public/marca/logo.png`. O símbolo está em `public/marca/simbolo.png`, `app/favicon.ico`, `app/icon.png` e `app/apple-icon.png`. A paleta é verde #0B3E2C, dourado #F9A81C e marfim #FBEED3.

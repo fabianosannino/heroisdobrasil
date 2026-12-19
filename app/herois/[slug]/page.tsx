@@ -81,7 +81,7 @@ export default function PaginaHeroi({ params }: Props) {
         </Link>{" "}
         · Herói nº {h.numero}
       </p>
-      <h1 className="mt-3 font-serif text-5xl md:text-6xl font-extrabold leading-[1.05]">{h.nome}</h1>
+      <h1 className="mt-3 font-serif text-4xl md:text-5xl font-extrabold leading-[1.05]">{h.nome}</h1>
       <p className="mt-5 max-w-3xl text-xl text-white/85">{h.gancho}</p>
 
       <div className="mt-8 grid grid-cols-[8.5rem_minmax(0,1fr)] items-start gap-5 md:grid-cols-[15rem_minmax(0,1fr)] md:gap-10">
@@ -122,7 +122,7 @@ export default function PaginaHeroi({ params }: Props) {
             </p>
           )}
           <h2 className="font-serif text-3xl font-bold">A história</h2>
-          <div className="mt-6 space-y-5 text-lg leading-relaxed text-white/85">
+          <div className="mt-6 space-y-5 text-lg leading-[1.5] text-white/85">
             {h.historia.map((p, k) => (
               <div key={k}>
                 <p>{p}</p>

@@ -9,7 +9,7 @@ export const ogSize = { width: 1200, height: 630 };
 const fonte = (pacote: string, arquivo: string) =>
   readFile(join(process.cwd(), "node_modules/@fontsource", pacote, "files", arquivo));
 
-// Mesmas fontes do site (Playfair Display + Lato), em .woff porque o next/og não lê woff2.
+// Playfair é a alternativa empacotada para títulos no servidor sem Georgia.
 export const fontes = async () => [
   { name: "Playfair", data: await fonte("playfair-display", "playfair-display-latin-800-normal.woff"), weight: 800 as const },
   { name: "Playfair", data: await fonte("playfair-display", "playfair-display-latin-700-normal.woff"), weight: 700 as const },
@@ -25,17 +25,17 @@ async function retrato(h?: Heroi) {
 export const encurtar = (t: string, max: number) =>
   t.length <= max ? t : t.slice(0, t.lastIndexOf(" ", max)).replace(/[,.;:]$/, "") + "…";
 
-const OURO = "#e0a526";
-const MATA = "#103a2c";
-const ESCURA = "#0b2b20";
-const PAPEL = "#f4ecd6";
+const OURO = "#F9A81C";
+const MATA = "#0B3E2C";
+const ESCURA = "#0B3E2C";
+const PAPEL = "#FBEED3";
 
 // O logo (fundo transparente, para o verde do site) entra em todos os cartões e placas.
 const logo = async () => `data:image/png;base64,${(await readFile(join(process.cwd(), "public/marca/logo.png"))).toString("base64")}`;
 
 function Marca({ src, altura }: { src: string; altura: number }) {
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} height={altura} width={Math.round((altura * 416) / 176)} alt="" />;
+  return <img src={src} height={altura} width={Math.round((altura * 1650) / 695)} alt="" />;
 }
 
 /** Cartão de link (1200×630): retrato à esquerda, texto à direita. */
@@ -44,7 +44,7 @@ export async function cartao({ selo, titulo, texto, heroi }: { selo: string; tit
   const marca = await logo();
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", background: MATA, color: "white", fontFamily: "Lato" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", background: MATA, color: PAPEL, fontFamily: "Lato" }}>
         {img && (
           <div style={{ display: "flex", width: 420, height: "100%", borderRight: `10px solid ${OURO}` }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -79,7 +79,7 @@ export async function placaImagem(h: Heroi, formato: "story" | "post") {
   return new ImageResponse(
     (
       <div style={{ width: W, height: H, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: MATA, fontFamily: "Lato", padding: story ? 70 : 50 }}>
-        <div style={{ display: "flex", color: "white", marginBottom: story ? 50 : 26 }}>
+        <div style={{ display: "flex", color: PAPEL, marginBottom: story ? 50 : 26 }}>
           <Marca src={marca} altura={story ? 150 : 92} />
         </div>
         <div
@@ -104,15 +104,15 @@ export async function placaImagem(h: Heroi, formato: "story" | "post") {
             </div>
           )}
           <div style={{ display: "flex", flexDirection: "column", marginTop: story ? 40 : 0, marginLeft: story ? 0 : 36, flex: story ? "none" : 1, alignItems: story ? "center" : "flex-start", textAlign: story ? "center" : "left" }}>
-            <div style={{ fontSize: story ? 28 : 22, color: "#7a5a0e", letterSpacing: 3, textTransform: "uppercase" }}>{PILARES[h.pilar].titulo}</div>
+            <div style={{ fontSize: story ? 28 : 22, color: "#0B3E2C", letterSpacing: 3, textTransform: "uppercase" }}>{PILARES[h.pilar].titulo}</div>
             <div style={{ fontFamily: "Playfair", fontSize: story ? 84 : 62, fontWeight: 800, lineHeight: 1.05, marginTop: 12 }}>{h.nome}</div>
             <div style={{ fontFamily: "Playfair", fontWeight: 700, fontSize: story ? 40 : 30, lineHeight: 1.3, marginTop: 22 }}>{`${encurtar(h.ficha.feito, 110)}.`}</div>
-            <div style={{ display: "flex", fontSize: story ? 28 : 22, marginTop: 26, color: "#7a5a0e" }}>
+            <div style={{ display: "flex", fontSize: story ? 28 : 22, marginTop: 26, color: "#0B3E2C" }}>
               {`${h.epoca} · Herói nº ${h.numero}`}
             </div>
           </div>
         </div>
-        <div style={{ display: "flex", color: "white", fontSize: story ? 34 : 26, marginTop: story ? 50 : 26 }}>{`heroisdobrasil.com.br/herois/${h.slug}`}</div>
+        <div style={{ display: "flex", color: PAPEL, fontSize: story ? 34 : 26, marginTop: story ? 50 : 26 }}>{`heroisdobrasil.com.br/herois/${h.slug}`}</div>
       </div>
     ),
     { width: W, height: H, fonts: await fontes() }

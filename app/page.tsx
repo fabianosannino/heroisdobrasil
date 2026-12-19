@@ -19,8 +19,8 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       <section className="mx-auto max-w-6xl px-6 py-14 md:py-20 grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] items-center">
         <div>
-          <h1 className="font-serif text-5xl md:text-7xl font-extrabold leading-[1.05]">Todo país tem heróis.</h1>
-          <p className="mt-6 max-w-xl text-xl md:text-2xl text-white/85">
+          <h1 className="font-serif text-4xl md:text-5xl font-extrabold leading-[1.05]">Todo país tem heróis.</h1>
+          <p className="mt-6 max-w-xl text-lg text-white/90">
             O Brasil tem muitos — só não sabe o nome deles. A professora que enfrentou o fogo. O engenheiro que construiu
             portos. A cientista que decifrou um vírus em 48 horas.
           </p>

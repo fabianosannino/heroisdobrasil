@@ -15,7 +15,7 @@ const links: [string, string, string][] = [
 export function Nav() {
   const caminho = usePathname();
   return (
-    <nav aria-label="Principal" className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm font-bold">
+    <nav aria-label="Principal" className="flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-1 text-sm font-bold sm:w-auto sm:gap-x-5 md:text-base">
       {links.map(([href, txt, base]) => {
         const atual = caminho.startsWith(base);
         return (

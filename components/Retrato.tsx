@@ -14,7 +14,7 @@ export function Retrato({ heroi, prioridade = false, className = "" }: { heroi: 
   if (!heroi.retrato)
     return (
       <div
-        className={`aspect-[3/4] w-full bg-[#f4ecd6] flex items-center justify-center [container-type:inline-size] ${className}`}
+        className={`aspect-[3/4] w-full bg-marfim flex items-center justify-center [container-type:inline-size] ${className}`}
         role="img"
         aria-label={`Monograma de ${heroi.nome}`}
       >

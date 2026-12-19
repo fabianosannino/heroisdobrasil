@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { EMAIL_CONTATO, INSTAGRAM } from "@/lib/herois";
 import { Newsletter } from "./Newsletter";
@@ -13,7 +14,7 @@ const links = [
 
 export function Rodape() {
   return (
-    <footer className="bg-mataEscura border-t border-white/10">
+    <footer className="bg-mata border-t border-ouro/30">
       <div className="mx-auto max-w-6xl px-6 py-14 grid gap-10 md:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)_minmax(0,1fr)]">
         <div>
           <h2 className="font-serif text-2xl font-bold">Um herói por semana no seu e-mail</h2>
@@ -32,6 +33,9 @@ export function Rodape() {
           </ul>
         </nav>
         <div className="text-sm text-white/75">
+          <Link href="/" className="mb-5 block w-fit">
+            <Image src="/marca/logo.svg" unoptimized width={1650} height={695} alt="Heróis do Brasil" className="h-auto w-[152px]" />
+          </Link>
           <p className="font-bold text-white">Correções e retirada</p>
           {EMAIL_CONTATO && (
             <p className="mt-1">
@@ -43,6 +47,11 @@ export function Rodape() {
           <p className="mt-1">
             <a href={INSTAGRAM} className="text-ouro hover:underline">
               @heroisdobrasil.com.br
+            </a>
+          </p>
+          <p className="mt-1">
+            <a href="https://www.linkedin.com/company/heroisdobrasil/" className="text-ouro hover:underline">
+              Heróis do Brasil no LinkedIn
             </a>
           </p>
           <p className="mt-4">
