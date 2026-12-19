@@ -6,3 +6,32 @@
   outline: 3px solid #e0a526;
   outline-offset: 3px;
 }
+
+/* A placa (ver components/Placa.tsx) */
+.placa {
+  background: #f4ecd6;
+  color: #0b2b20;
+  border: 10px solid #e0a526;
+  outline: 2px solid #0b2b20;
+  outline-offset: -18px;
+  border-radius: 6px;
+  padding: 26px;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 22px;
+  align-items: center;
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.35);
+}
+.placa-retrato { border: 3px solid #0b2b20; border-radius: 4px; overflow: hidden; }
+.placa-selo { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #7a5a0e; margin-bottom: 6px; }
+.placa-feito { font-family: var(--font-serif); font-style: italic; font-size: 1.2rem; line-height: 1.35; margin: 12px 0 16px; }
+.placa-rodape { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; border-top: 1px solid rgb(11 43 32 / 0.25); padding-top: 10px; font-size: 13px; font-weight: 700; }
+.placa-rodape span:last-child { color: #7a5a0e; }
+@media (max-width: 560px) {
+  .placa { grid-template-columns: 1fr; padding: 22px; }
+  .placa-retrato { max-width: 260px; margin-inline: auto; width: 100%; }
+}
+@media print {
+  header, footer, .nao-imprimir { display: none !important; }
+  body { background: white !important; color: black !important; }
+}
