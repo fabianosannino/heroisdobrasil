@@ -30,18 +30,18 @@ const MATA = "#103a2c";
 const ESCURA = "#0b2b20";
 const PAPEL = "#f4ecd6";
 
-function Marca({ tamanho }: { tamanho: number }) {
-  return (
-    <div style={{ display: "flex", fontFamily: "Playfair", fontSize: tamanho, fontWeight: 700 }}>
-      <span>Heróis</span>
-      <span style={{ color: OURO, marginLeft: tamanho * 0.3 }}>do Brasil</span>
-    </div>
-  );
+// O logo (fundo transparente, para o verde do site) entra em todos os cartões e placas.
+const logo = async () => `data:image/png;base64,${(await readFile(join(process.cwd(), "public/marca/logo.png"))).toString("base64")}`;
+
+function Marca({ src, altura }: { src: string; altura: number }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={src} height={altura} width={Math.round((altura * 416) / 176)} alt="" />;
 }
 
 /** Cartão de link (1200×630): retrato à esquerda, texto à direita. */
 export async function cartao({ selo, titulo, texto, heroi }: { selo: string; titulo: string; texto: string; heroi?: Heroi }) {
   const img = await retrato(heroi);
+  const marca = await logo();
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", background: MATA, color: "white", fontFamily: "Lato" }}>
@@ -52,7 +52,7 @@ export async function cartao({ selo, titulo, texto, heroi }: { selo: string; tit
           </div>
         )}
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 64, flex: 1 }}>
-          <Marca tamanho={32} />
+          <Marca src={marca} altura={72} />
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ fontSize: 24, color: OURO, letterSpacing: 3, textTransform: "uppercase" }}>{selo}</div>
             <div style={{ fontFamily: "Playfair", fontSize: titulo.length > 18 ? 66 : 84, fontWeight: 800, lineHeight: 1.05, marginTop: 14 }}>
@@ -71,6 +71,7 @@ export async function cartao({ selo, titulo, texto, heroi }: { selo: string; tit
 /** A placa em formato de story (1080×1920) ou post (1080×1080), para baixar e publicar. */
 export async function placaImagem(h: Heroi, formato: "story" | "post") {
   const img = await retrato(h);
+  const marca = await logo();
   const story = formato === "story";
   const W = 1080;
   const H = story ? 1920 : 1080;
@@ -79,7 +80,7 @@ export async function placaImagem(h: Heroi, formato: "story" | "post") {
     (
       <div style={{ width: W, height: H, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: MATA, fontFamily: "Lato", padding: story ? 70 : 50 }}>
         <div style={{ display: "flex", color: "white", marginBottom: story ? 50 : 26 }}>
-          <Marca tamanho={story ? 48 : 34} />
+          <Marca src={marca} altura={story ? 150 : 92} />
         </div>
         <div
           style={{
