@@ -10,6 +10,7 @@ const campo =
 
 export function Indicacao() {
   const [estado, setEstado] = useState<Estado>("parado");
+  const [codigo, setCodigo] = useState<{ codigo: string; acompanhamento: boolean } | null>(null);
 
   async function enviar(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -23,6 +24,8 @@ export function Indicacao() {
         body: JSON.stringify(dados),
       });
       if (r.ok) {
+        const d = await r.json().catch(() => ({}));
+        if (d.codigo) setCodigo({ codigo: d.codigo, acompanhamento: !!d.acompanhamento });
         setEstado("ok");
         form.reset();
       } else setEstado(r.status === 503 ? "indisponivel" : "erro");
@@ -33,9 +36,19 @@ export function Indicacao() {
 
   if (estado === "ok")
     return (
-      <p className="mt-8 text-lg font-bold">
-        Obrigado! Vamos checar a história em duas fontes antes de publicar.
-      </p>
+      <div className="mt-8 text-lg">
+        <p className="font-bold">Obrigado! Vamos checar a história em duas fontes antes de publicar.</p>
+        {codigo && (
+          <p className="mt-2">
+            Seu código é <strong className="font-mono">{codigo.codigo}</strong>.{" "}
+            {codigo.acompanhamento && (
+              <a href={`/indicacao/${codigo.codigo}`} className="font-bold underline">
+                Acompanhe aqui
+              </a>
+            )}
+          </p>
+        )}
+      </div>
     );
 
   return (

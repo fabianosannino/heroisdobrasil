@@ -1,21 +1,23 @@
-import { INSTAGRAM } from "@/lib/herois";
+const links = [
+  ["/#herois", "Heróis"],
+  ["/series", "Séries"],
+  ["/quiz", "Quiz"],
+  ["/#indique", "Indique"],
+  ["/sobre", "Sobre"],
+];
 
 export function Cabecalho() {
   return (
-    <header className="mx-auto max-w-5xl px-6 pt-10 flex flex-wrap items-center justify-between gap-4">
+    <header className="mx-auto max-w-6xl px-6 pt-8 flex flex-wrap items-center justify-between gap-4">
       <a href="/" className="font-serif text-xl font-bold tracking-wide">
         Heróis <span className="text-ouro">do Brasil</span>
       </a>
-      <nav className="flex items-center gap-5 text-sm font-bold">
-        <a href="/#herois" className="hover:text-ouro">
-          Heróis
-        </a>
-        <a href="/#indique" className="hover:text-ouro">
-          Indique
-        </a>
-        <a href={INSTAGRAM} className="text-ouro hover:underline">
-          Instagram
-        </a>
+      <nav aria-label="Principal" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-bold">
+        {links.map(([href, txt]) => (
+          <a key={href} href={href} className="py-2 hover:text-ouro">
+            {txt}
+          </a>
+        ))}
       </nav>
     </header>
   );

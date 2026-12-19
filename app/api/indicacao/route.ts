@@ -1,9 +1,13 @@
 import { NextResponse } from "next/server";
 import { emailValido, enviarEmail, resendAtivo, texto } from "@/lib/resend";
+import { kvAtivo } from "@/lib/kv";
+import { novoCodigo, salvarIndicacao } from "@/lib/indicacoes";
+import { SITE_URL } from "@/lib/herois";
 
 export async function POST(req: Request) {
-  if (!resendAtivo() || !process.env.INDICACOES_PARA)
-    return NextResponse.json({ erro: "indisponível" }, { status: 503 });
+  const email_ok = resendAtivo() && Boolean(process.env.INDICACOES_PARA);
+  const guarda = kvAtivo();
+  if (!email_ok && !guarda) return NextResponse.json({ erro: "indisponível" }, { status: 503 });
 
   const d = await req.json().catch(() => ({}));
   if (texto(d.site, 200)) return NextResponse.json({ ok: true }); // robô
@@ -16,14 +20,18 @@ export async function POST(req: Request) {
   if (!nome || !cidade || !historia || (email && !emailValido(email)))
     return NextResponse.json({ erro: "campos inválidos" }, { status: 400 });
 
+  const codigo = novoCodigo();
+  const agora = new Date().toISOString();
   try {
-    await enviarEmail({
-      to: process.env.INDICACOES_PARA,
-      subject: `Indicação: ${nome} (${cidade})`,
-      text: `Nome: ${nome}\nCidade: ${cidade}\nFonte: ${fonte || "não informada"}\nE-mail de quem indicou: ${email || "não informado"}\n\n${historia}`,
-      ...(email ? { reply_to: email } : {}),
-    });
-    return NextResponse.json({ ok: true });
+    if (guarda) await salvarIndicacao(codigo, { nome, cidade, etapa: "recebida", criadaEm: agora, atualizadaEm: agora });
+    if (email_ok)
+      await enviarEmail({
+        to: process.env.INDICACOES_PARA!,
+        subject: `Indicação ${codigo}: ${nome} (${cidade})`,
+        text: `Código: ${codigo}\nNome: ${nome}\nCidade: ${cidade}\nFonte: ${fonte || "não informada"}\nE-mail de quem indicou: ${email || "não informado"}\n\n${historia}\n\nAcompanhamento: ${SITE_URL}/indicacao/${codigo}`,
+        ...(email ? { reply_to: email } : {}),
+      });
+    return NextResponse.json({ ok: true, codigo, acompanhamento: guarda });
   } catch (e) {
     console.error(e);
     return NextResponse.json({ erro: "falha no envio" }, { status: 502 });
