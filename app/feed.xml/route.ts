@@ -1,8 +1,8 @@
 import { statSync } from "node:fs";
 import { join } from "node:path";
-import { herois, SITE_URL } from "@/lib/herois";
+import { noAr, SITE_URL } from "@/lib/herois";
 
-export const revalidate = 86400;
+export const revalidate = 3600;
 
 const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -17,7 +17,7 @@ const imagem = (slug: string) => {
 
 /** Feed RSS 2.0 com os heróis publicados, do mais recente para o mais antigo. */
 export function GET() {
-  const itens = [...herois].sort((a, b) => b.publicadoEm.localeCompare(a.publicadoEm) || b.numero - a.numero);
+  const itens = [...noAr()].sort((a, b) => b.publicadoEm.localeCompare(a.publicadoEm) || b.numero - a.numero);
   const data = (iso: string) => new Date(`${iso}T12:00:00-03:00`).toUTCString();
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">

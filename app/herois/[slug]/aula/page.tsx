@@ -1,22 +1,23 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getHeroi, herois, SITE_URL } from "@/lib/herois";
+import { acervo, getHeroi, publicado, SITE_URL } from "@/lib/herois";
 import { Retrato } from "@/components/Retrato";
 import { Imprimir } from "@/components/Imprimir";
 
 type Props = { params: { slug: string } };
 export const dynamicParams = false;
-export const generateStaticParams = () => herois.map((h) => ({ slug: h.slug }));
+export const revalidate = 3600;
+export const generateStaticParams = () => acervo.map((h) => ({ slug: h.slug }));
 
 export function generateMetadata({ params }: Props): Metadata {
   const h = getHeroi(params.slug);
-  return h ? { title: `${h.nome}: ficha para a aula`, alternates: { canonical: `/herois/${h.slug}/aula` } } : {};
+  return h && publicado(h) ? { title: `${h.nome}: ficha para a aula`, alternates: { canonical: `/herois/${h.slug}/aula` } } : {};
 }
 
 /** Ficha de uma página para professores: imprime em A4 com fundo branco. */
 export default function Aula({ params }: Props) {
   const h = getHeroi(params.slug);
-  if (!h) notFound();
+  if (!h || !publicado(h)) notFound();
   const perguntas = [
     `O que ${h.nome} fez que exigiu coragem, persistência ou criatividade?`,
     "Que problema da época essa pessoa enfrentou? Ele ainda existe hoje, de outra forma?",

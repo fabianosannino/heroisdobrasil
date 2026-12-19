@@ -1,17 +1,18 @@
 import Link from "next/link";
-import { herois, heroiDaSemana, PILARES, rotaPilar, SITE_URL, type Pilar } from "@/lib/herois";
+import { noAr, heroiDaSemana, PILARES, rotaPilar, SITE_URL, type Pilar } from "@/lib/herois";
 import { proximaSerie, dataSerie, heroisDaSerie } from "@/lib/series";
 import { Placa } from "@/components/Placa";
 import { Explorar } from "@/components/Explorar";
 import { Newsletter } from "@/components/Newsletter";
 
 // Recalcula uma vez por dia para trocar o herói da semana e a próxima série.
-export const revalidate = 86400;
+export const revalidate = 3600;
 
 const ld = { "@context": "https://schema.org", "@type": "WebSite", name: "Heróis do Brasil", url: SITE_URL, inLanguage: "pt-BR", publisher: { "@type": "Organization", name: "Heróis do Brasil", url: SITE_URL, logo: `${SITE_URL}/marca/simbolo.png` } };
 
 export default function Home() {
   const semana = heroiDaSemana();
+  const herois = noAr();
   const serie = proximaSerie();
   const itens = herois.map(({ slug, nome, pilar, tipos, uf, seculo, gancho, epoca, numero, retrato, ficha }) => ({ slug, nome, pilar, tipos, uf, seculo, gancho, epoca, numero, retrato, ficha }));
   return (

@@ -1,4 +1,4 @@
-import { herois } from "./herois";
+import { noAr } from "./herois";
 
 /** Séries temáticas ligadas a datas do calendário (dia e mês). */
 export type Serie = { slug: string; titulo: string; dia: number; mes: number; texto: string; herois: string[] };
@@ -18,7 +18,7 @@ export const series: Serie[] = [
   { slug: "engenharia", titulo: "Dia do Engenheiro", dia: 11, mes: 12, texto: "Ferrovias, portos, canais e cidades inteiras.", herois: ["barao-de-maua", "andre-reboucas", "teodoro-sampaio", "saturnino-de-brito", "aarao-reis", "pereira-passos", "candido-rondon"] },
 ];
 
-export const heroisDaSerie = (s: Serie) => s.herois.map((slug) => herois.find((h) => h.slug === slug)!).filter(Boolean);
+export const heroisDaSerie = (s: Serie) => s.herois.map((slug) => noAr().find((h) => h.slug === slug)!).filter(Boolean);
 
 export const dataSerie = (s: Serie) => `${String(s.dia).padStart(2, "0")}/${String(s.mes).padStart(2, "0")}`;
 

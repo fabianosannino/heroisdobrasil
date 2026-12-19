@@ -3,7 +3,7 @@
 
 import sharp from "sharp";
 import { placaImagem } from "@/lib/og";
-import { getHeroi, herois } from "@/lib/herois";
+import { acervo, getHeroi } from "@/lib/herois";
 
 export const dynamicParams = false;
 export const runtime = "nodejs";
@@ -11,7 +11,7 @@ export const runtime = "nodejs";
 const ARQUIVOS = { "post.jpg": "post", "story.jpg": "story" } as const;
 
 export function generateStaticParams() {
-  return herois.flatMap((h) => Object.keys(ARQUIVOS).map((arquivo) => ({ slug: h.slug, arquivo })));
+  return acervo.flatMap((h) => Object.keys(ARQUIVOS).map((arquivo) => ({ slug: h.slug, arquivo })));
 }
 
 export async function GET(_: Request, { params }: { params: { slug: string; arquivo: string } }) {

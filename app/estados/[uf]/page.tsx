@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { herois, SITE_URL, type UF } from "@/lib/herois";
+import { noAr, SITE_URL, type UF } from "@/lib/herois";
 import { DE_UF, GRADE, NOME_UF, rotaUF } from "@/lib/mapa";
 import { CartaoHeroi } from "@/components/CartaoHeroi";
 
 type Props = { params: { uf: string } };
 
-const doEstado = (uf: UF) => herois.filter((h) => h.uf === uf).sort((a, b) => a.numero - b.numero);
+export const revalidate = 3600;
+
+const doEstado = (uf: UF) => noAr().filter((h) => h.uf === uf).sort((a, b) => a.numero - b.numero);
 const comHeroi = (Object.keys(GRADE) as UF[]).filter((u) => doEstado(u).length > 0).sort((a, b) => NOME_UF[a].localeCompare(NOME_UF[b], "pt-BR"));
 
 export const dynamicParams = false;

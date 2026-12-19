@@ -4,6 +4,17 @@
 import { kv, kvAtivo } from "./kv";
 import type { PostSocial } from "./social";
 
+/**
+ * Erro na chamada que cria o post: a rede pode ter publicado mesmo assim. A rotina não repete
+ * sozinha uma publicação incerta; ela avisa por e-mail para alguém conferir na rede.
+ */
+export class ErroIncerto extends Error {}
+
+/** Interruptor geral: sem SOCIAL_PUBLISH_ENABLED=true (ou 1), a rotina só simula. */
+export const publicacaoLigada = () => /^\s*["']?(true|1)["']?\s*$/i.test(process.env.SOCIAL_PUBLISH_ENABLED ?? "");
+
+const comTempo = (ms: number) => ({ signal: AbortSignal.timeout(ms) });
+
 // ---------- Instagram ----------
 // INSTAGRAM_USER_ID: ID da conta profissional; INSTAGRAM_TOKEN: token de longa duração (60 dias).
 // O token renovado fica guardado no Upstash e é renovado sozinho a cada ~20 dias.
@@ -40,37 +51,47 @@ async function ig(caminho: string, params: Record<string, string>, token: string
     method: metodo,
     ...(metodo === "POST" ? { body: q } : {}),
     cache: "no-store",
+    ...comTempo(15000),
   });
   const corpo = (await r.json()) as Record<string, unknown>;
   if (!r.ok) throw new Error(`Instagram ${caminho}: ${r.status} ${JSON.stringify(corpo)}`);
   return corpo;
 }
 
-async function publicarContainer(params: Record<string, string>) {
+async function publicarContainer(params: Record<string, string>, video = false) {
   const token = await tokenInstagram();
   const conta = process.env.INSTAGRAM_USER_ID!;
   const { id } = (await ig(`/${conta}/media`, params, token)) as { id: string };
-  // Espera o Instagram processar a imagem (normalmente é imediato).
-  for (let i = 0; i < 10; i++) {
+  // Espera o Instagram processar a mídia: imagem costuma ser imediata; vídeo leva mais.
+  const tentativas = video ? 20 : 10;
+  let pronto = false;
+  for (let i = 0; i < tentativas && !pronto; i++) {
     const { status_code } = (await ig(`/${id}`, { fields: "status_code" }, token, "GET")) as { status_code?: string };
-    if (status_code === "FINISHED") break;
-    if (status_code === "ERROR" || status_code === "EXPIRED") throw new Error(`Instagram: container ${status_code}`);
-    await new Promise((ok) => setTimeout(ok, 2000));
+    if (status_code === "FINISHED") pronto = true;
+    else if (status_code === "ERROR" || status_code === "EXPIRED") throw new Error(`Instagram: mídia ${status_code}`);
+    else await new Promise((ok) => setTimeout(ok, 2000));
   }
-  const publicado = (await ig(`/${conta}/media_publish`, { creation_id: id }, token)) as { id: string };
-  return publicado.id;
+  if (!pronto) throw new Error("Instagram: a mídia ainda estava sendo processada; nova tentativa amanhã");
+  try {
+    const publicado = (await ig(`/${conta}/media_publish`, { creation_id: id }, token)) as { id: string };
+    return publicado.id;
+  } catch (e) {
+    throw new ErroIncerto(String(e));
+  }
 }
 
 export const publicarInstagramPost = (p: PostSocial) =>
-  publicarContainer({
-    image_url: p.imagemPost,
-    caption: p.legendaInstagram,
-    alt_text: p.textoAlternativo,
-    is_ai_generated: "true",
-  });
+  p.video
+    ? publicarContainer(
+        { media_type: "REELS", video_url: p.video, caption: p.legendaInstagram, share_to_feed: "true", is_ai_generated: "true" },
+        true,
+      )
+    : publicarContainer({ image_url: p.imagemPost, caption: p.legendaInstagram, alt_text: p.textoAlternativo, is_ai_generated: "true" });
 
 export const publicarInstagramStory = (p: PostSocial) =>
-  publicarContainer({ image_url: p.imagemStory, media_type: "STORIES", is_ai_generated: "true" });
+  p.video
+    ? publicarContainer({ media_type: "STORIES", video_url: p.video, is_ai_generated: "true" }, true)
+    : publicarContainer({ image_url: p.imagemStory, media_type: "STORIES", is_ai_generated: "true" });
 
 // ---------- LinkedIn ----------
 // LINKEDIN_TOKEN: token OAuth de um administrador da página, com w_organization_social.
@@ -93,8 +114,14 @@ const cabecalhosLinkedin = () => ({
   "Content-Type": "application/json",
 });
 
-/** O texto dos posts do LinkedIn usa um formato em que estes caracteres precisam de barra invertida. */
-const escaparLinkedin = (t: string) => t.replace(/[\\|{}@\[\]()<>#*_~]/g, (c) => `\\${c}`);
+/**
+ * O texto dos posts do LinkedIn usa um formato em que estes caracteres precisam de barra invertida.
+ * As hashtags viram o modelo próprio do LinkedIn, para continuarem clicáveis.
+ */
+export const escaparLinkedin = (t: string) =>
+  t
+    .replace(/[\\|{}@\[\]()<>#*_~]/g, (c) => `\\${c}`)
+    .replace(/\\#([\p{L}\p{N}_]+)/gu, (_, tag) => `{hashtag|\\#|${tag}}`);
 
 export async function publicarLinkedin(p: PostSocial) {
   const org = process.env.LINKEDIN_ORG!;
@@ -103,34 +130,64 @@ export async function publicarLinkedin(p: PostSocial) {
     method: "POST",
     headers: cabecalhosLinkedin(),
     body: JSON.stringify({ initializeUploadRequest: { owner: org } }),
+    ...comTempo(15000),
   });
   if (!ini.ok) throw new Error(`LinkedIn imagem: ${ini.status} ${await ini.text()}`);
   const { value } = (await ini.json()) as { value: { uploadUrl: string; image: string } };
 
-  const imagem = await fetch(p.imagemPost, { cache: "no-store" });
+  const imagem = await fetch(p.imagemPost, { cache: "no-store", ...comTempo(20000) });
   if (!imagem.ok) throw new Error(`Imagem do post: ${imagem.status}`);
   const envio = await fetch(value.uploadUrl, {
     method: "PUT",
     headers: { Authorization: `Bearer ${process.env.LINKEDIN_TOKEN}` },
     body: await imagem.arrayBuffer(),
+    ...comTempo(20000),
   });
   if (!envio.ok) throw new Error(`LinkedIn envio da imagem: ${envio.status}`);
 
-  const post = await fetch("https://api.linkedin.com/rest/posts", {
-    method: "POST",
-    headers: cabecalhosLinkedin(),
-    body: JSON.stringify({
-      author: org,
-      commentary: escaparLinkedin(p.textoLinkedin),
-      visibility: "PUBLIC",
-      distribution: { feedDistribution: "MAIN_FEED", targetEntities: [], thirdPartyDistributionChannels: [] },
-      content: { media: { title: p.nome, id: value.image, altText: p.textoAlternativo } },
-      lifecycleState: "PUBLISHED",
-      isReshareDisabledByAuthor: false,
-    }),
-  });
+  let post: Response;
+  try {
+    post = await fetch("https://api.linkedin.com/rest/posts", {
+      method: "POST",
+      headers: cabecalhosLinkedin(),
+      body: JSON.stringify({
+        author: org,
+        commentary: escaparLinkedin(p.textoLinkedin),
+        visibility: "PUBLIC",
+        distribution: { feedDistribution: "MAIN_FEED", targetEntities: [], thirdPartyDistributionChannels: [] },
+        content: { media: { title: p.nome, id: value.image, altText: p.textoAlternativo } },
+        lifecycleState: "PUBLISHED",
+        isReshareDisabledByAuthor: false,
+      }),
+      ...comTempo(20000),
+    });
+  } catch (e) {
+    throw new ErroIncerto(`LinkedIn post: ${String(e)}`);
+  }
   if (!post.ok) throw new Error(`LinkedIn post: ${post.status} ${await post.text()}`);
-  return post.headers.get("x-restli-id") ?? "publicado";
+  const urn = post.headers.get("x-restli-id") ?? "";
+
+  // Primeiro comentário, da própria página, com o link. Se falhar, o post continua valendo.
+  if (urn) {
+    const comentario = await fetch(`https://api.linkedin.com/rest/socialActions/${encodeURIComponent(urn)}/comments`, {
+      method: "POST",
+      headers: cabecalhosLinkedin(),
+      body: JSON.stringify({ actor: org, object: urn, message: { text: p.comentarioLinkedin } }),
+      ...comTempo(15000),
+    }).catch((e) => e as Error);
+    if (comentario instanceof Error || !comentario.ok) {
+      const motivo = comentario instanceof Error ? String(comentario) : `${comentario.status} ${await comentario.text()}`;
+      return `${urn} (post publicado; o comentário com o link falhou: ${motivo.slice(0, 200)})`;
+    }
+  }
+  return urn || "publicado";
+}
+
+/** Vencimento do token do LinkedIn (LINKEDIN_TOKEN_EXPIRES_AT, AAAA-MM-DD): dias que faltam, ou null. */
+export function diasParaVencerLinkedin(agora = new Date()) {
+  const v = process.env.LINKEDIN_TOKEN_EXPIRES_AT;
+  if (!v || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return null;
+  return Math.floor((Date.parse(`${v}T12:00:00-03:00`) - agora.getTime()) / 864e5);
 }
 
 // ---------- Canais ----------
