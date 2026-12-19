@@ -208,7 +208,7 @@ export const herois: Heroi[] = [
       { titulo: "Câmara dos Deputados: Mulheres pioneiras", url: "https://www2.camara.leg.br/a-camara/visiteacamara/cultura-na-camara/arquivos/mulheres-pioneiras-elas-fizeram-historia" },
     ],
     publicadoEm: "2026-12-19",
-    retrato: false,
+    retrato: true,
   },
   {
     numero: 6,
@@ -248,7 +248,7 @@ export const herois: Heroi[] = [
       { titulo: "Revista Pesquisa Fapesp: A guerra dos Rosas", url: "https://revistapesquisa.fapesp.br/a-guerra-dos-rosas/" },
     ],
     publicadoEm: "2026-12-19",
-    retrato: false,
+    retrato: true,
   },
   {
     numero: 7,
