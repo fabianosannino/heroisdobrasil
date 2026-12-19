@@ -22,8 +22,18 @@ async function chamar(caminho: string, corpo: unknown) {
 export const enviarEmail = (e: { to: string; subject: string; text: string; reply_to?: string }) =>
   chamar("/emails", { from: process.env.RESEND_FROM ?? "Heróis do Brasil <contato@heroisdobrasil.com.br>", ...e });
 
-export const adicionarContato = (email: string) =>
-  chamar(`/audiences/${process.env.RESEND_AUDIENCE_ID}/contacts`, { email, unsubscribed: false });
+// Segmento da newsletter no Resend (antigo "audience"; o nome antigo da variável continua aceito).
+export const segmentoNewsletter = () => process.env.RESEND_SEGMENT_ID ?? process.env.RESEND_AUDIENCE_ID;
+
+export async function adicionarContato(email: string) {
+  const segmento = segmentoNewsletter()!;
+  try {
+    await chamar("/contacts", { email, unsubscribed: false, segments: [{ id: segmento }] });
+  } catch {
+    // Contato já existe (por exemplo, de outro projeto): só o coloca no segmento.
+    await chamar(`/contacts/${encodeURIComponent(email)}/segments/${segmento}`, {});
+  }
+}
 
 export const texto = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 export const emailValido = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
