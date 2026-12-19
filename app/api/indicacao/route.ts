@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { dentroDoLimite } from "@/lib/limite";
 import { emailValido, enviarEmail, resendAtivo, texto } from "@/lib/resend";
 import { kvAtivo } from "@/lib/kv";
 import { novoCodigo, salvarIndicacao } from "@/lib/indicacoes";
@@ -9,6 +10,8 @@ export async function POST(req: Request) {
   const guarda = kvAtivo();
   if (!email_ok && !guarda) return NextResponse.json({ erro: "indisponível" }, { status: 503 });
 
+  if (!(await dentroDoLimite(req, "indicacao", 5)))
+    return NextResponse.json({ erro: "muitos envios, tente mais tarde" }, { status: 429 });
   const d = await req.json().catch(() => ({}));
   if (texto(d.site, 200)) return NextResponse.json({ ok: true }); // robô
 

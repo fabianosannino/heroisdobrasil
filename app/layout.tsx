@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Playfair_Display, Lato } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Cabecalho } from "@/components/Cabecalho";
 import { Rodape } from "@/components/Rodape";
 import { SITE_URL } from "@/lib/herois";
@@ -32,10 +33,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="pt-BR" className={`${serif.variable} ${sans.variable}`}>
       <body className="bg-mata text-white font-sans antialiased">
+        <a
+          href="#conteudo"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-ouro focus:px-4 focus:py-3 focus:font-bold focus:text-mataEscura"
+        >
+          Pular para o conteúdo
+        </a>
         <Cabecalho />
-        {children}
+        <div id="conteudo" tabIndex={-1} className="outline-none">
+          {children}
+        </div>
         <Rodape />
         <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

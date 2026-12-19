@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { dentroDoLimite } from "@/lib/limite";
 import { kv, kvAtivo } from "@/lib/kv";
 import { getHeroi } from "@/lib/herois";
 
@@ -18,6 +19,8 @@ export async function POST(req: Request) {
   const slug = typeof d.slug === "string" ? d.slug : "";
   const resposta = d.resposta === "sim" ? "sim" : d.resposta === "nao" ? "nao" : "";
   if (!getHeroi(slug) || !resposta) return NextResponse.json({ erro: "dados inválidos" }, { status: 400 });
+  if (!(await dentroDoLimite(req, "conhecia", 40)))
+    return NextResponse.json({ erro: "muitos envios, tente mais tarde" }, { status: 429 });
   if (!kvAtivo()) return NextResponse.json({ ativo: false });
   const total = await kv<number>("INCR", chave(slug, resposta));
   return NextResponse.json({ ativo: true, [resposta]: total });

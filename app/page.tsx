@@ -1,8 +1,10 @@
+import Link from "next/link";
 import { herois, heroiDaSemana, PILARES, SITE_URL, type Pilar } from "@/lib/herois";
 import { proximaSerie, dataSerie, heroisDaSerie } from "@/lib/series";
 import { Indicacao } from "@/components/Indicacao";
 import { Placa } from "@/components/Placa";
 import { Explorar } from "@/components/Explorar";
+import { Newsletter } from "@/components/Newsletter";
 
 // Recalcula uma vez por dia para trocar o herói da semana e a próxima série.
 export const revalidate = 86400;
@@ -28,9 +30,9 @@ export default function Home() {
             fontes, e as fontes ficam à vista.
           </p>
           <div className="mt-8 flex flex-wrap gap-4">
-            <a href={`/herois/${semana.slug}`} className="rounded-full bg-ouro px-6 py-3 font-bold text-mataEscura hover:brightness-110">
+            <Link href={`/herois/${semana.slug}`} className="rounded-full bg-ouro px-6 py-3 font-bold text-mataEscura hover:brightness-110">
               Ler o herói da semana
-            </a>
+            </Link>
             <a href="#herois" className="rounded-full border border-ouro px-6 py-3 font-bold text-ouro hover:bg-ouro/10">
               Ver os {herois.length} heróis
             </a>
@@ -41,7 +43,19 @@ export default function Home() {
         </a>
       </section>
 
-      <section className="bg-mataEscura">
+      <section aria-labelledby="receba" className="border-y border-white/10 bg-mataEscura">
+        <div className="mx-auto max-w-6xl px-6 py-10 grid gap-x-10 gap-y-2 md:grid-cols-2 md:items-center">
+          <div>
+            <h2 id="receba" className="font-serif text-2xl font-bold">
+              Receba um herói por semana
+            </h2>
+            <p className="mt-2 text-white/75">Uma história curta, com as fontes. Dá para sair quando quiser.</p>
+          </div>
+          <Newsletter id="news-topo" />
+        </div>
+      </section>
+
+      <section>
         <div className="mx-auto max-w-6xl px-6 py-14 grid gap-8 md:grid-cols-3">
           {(Object.keys(PILARES) as Pilar[]).map((p) => (
             <a key={p} href={`/?pilar=${encodeURIComponent(p)}#herois`} className="group block">
@@ -53,7 +67,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="herois" className="mx-auto max-w-6xl px-6 py-16 scroll-mt-4">
+      <section id="herois" className="mx-auto max-w-6xl px-6 py-16 scroll-mt-20">
         <h2 className="font-serif text-3xl md:text-4xl font-bold">Os heróis até aqui</h2>
         <p className="mt-2 text-white/75">Retratos em estilo de gravura, criados com inteligência artificial. Não são fotografias.</p>
         <div className="mt-8">
@@ -83,7 +97,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="indique" className="bg-ouro text-mataEscura scroll-mt-4">
+      <section id="indique" className="bg-ouro text-mataEscura scroll-mt-20">
         <div className="mx-auto max-w-6xl px-6 py-16">
           <h2 className="font-serif text-3xl md:text-4xl font-bold">Conhece um herói esquecido?</h2>
           <p className="mt-4 max-w-2xl text-lg">

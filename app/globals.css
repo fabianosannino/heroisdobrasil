@@ -7,6 +7,8 @@
   outline-offset: 3px;
 }
 
+html { scroll-padding-top: 5rem; }
+
 /* A placa (ver components/Placa.tsx) */
 .placa {
   background: #f4ecd6;

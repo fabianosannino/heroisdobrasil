@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getHeroi, herois, minutosDeLeitura, PILARES, SITE_URL } from "@/lib/herois";
+import Link from "next/link";
+import { EMAIL_CONTATO, getHeroi, herois, minutosDeLeitura, PILARES, resumo, SITE_URL } from "@/lib/herois";
 import { series, dataSerie } from "@/lib/series";
 import { NOME_UF } from "@/lib/mapa";
 import { Placa } from "@/components/Placa";
+import { Retrato } from "@/components/Retrato";
+import { Newsletter } from "@/components/Newsletter";
 import { Compartilhar } from "@/components/Compartilhar";
 import { EuNaoConhecia } from "@/components/EuNaoConhecia";
 
@@ -20,7 +23,7 @@ export function generateMetadata({ params }: Props): Metadata {
   if (!h) return {};
   return {
     title: h.nome,
-    description: h.gancho,
+    description: resumo(h.gancho),
     alternates: { canonical: `/herois/${h.slug}` },
     openGraph: { title: `${h.nome} · Heróis do Brasil`, description: h.gancho, url: `/herois/${h.slug}`, type: "article" },
   };
@@ -40,6 +43,8 @@ export default function PaginaHeroi({ params }: Props) {
   const relacionados = herois.filter((x) => x.slug !== h.slug && x.tipos.some((t) => h.tipos.includes(t))).slice(0, 3);
   const nasSeries = series.filter((s) => s.herois.includes(h.slug));
   const url = `${SITE_URL}/herois/${h.slug}`;
+  // A frase em destaque não deve repetir o subtítulo que o leitor acabou de ler.
+  const mostrarDestaque = !h.gancho.includes(h.destaque.texto.replace(/[.!]$/, ""));
 
   const ld = {
     "@context": "https://schema.org",
@@ -66,40 +71,40 @@ export default function PaginaHeroi({ params }: Props) {
   return (
     <main className="mx-auto max-w-6xl px-6 py-10 md:py-14">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
-      <a href="/#herois" className="text-sm font-bold text-ouro hover:underline">
+      <Link href="/#herois" className="inline-block py-2 text-sm font-bold text-ouro hover:underline">
         ← Todos os heróis
-      </a>
+      </Link>
 
-      <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] items-start">
-        <div>
-          <Placa heroi={h} prioridade />
-          <p className="mt-3 text-xs text-white/60">Retrato: ilustração em estilo de gravura criada com inteligência artificial. Não é fotografia.</p>
-        </div>
+      <p className="mt-4 text-xs font-bold uppercase tracking-[0.2em] text-ouro">
+        {PILARES[h.pilar].titulo} · Herói nº {h.numero}
+      </p>
+      <h1 className="mt-3 font-serif text-5xl md:text-6xl font-extrabold leading-[1.05]">{h.nome}</h1>
+      <p className="mt-5 max-w-3xl text-xl text-white/85">{h.gancho}</p>
 
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-ouro">
-            {PILARES[h.pilar].titulo} · Herói nº {h.numero}
+      <div className="mt-8 grid grid-cols-[8.5rem_minmax(0,1fr)] items-start gap-5 md:grid-cols-[15rem_minmax(0,1fr)] md:gap-10">
+        <figure>
+          <div className="overflow-hidden rounded border-4 border-ouro">
+            <Retrato heroi={h} prioridade />
+          </div>
+          <figcaption className="mt-2 text-xs text-white/75">Ilustração em estilo de gravura criada com inteligência artificial. Não é fotografia.</figcaption>
+        </figure>
+
+        <section aria-labelledby="ficha" className="md:rounded-xl md:border md:border-ouro/60 md:p-5">
+          <h2 id="ficha" className="text-sm font-bold uppercase tracking-[0.1em] text-ouro">
+            Em 30 segundos
+          </h2>
+          <dl className="mt-3 grid gap-x-4 gap-y-2 md:grid-cols-[7.5rem_1fr]">
+            {ficha.map(([k, v]) => (
+              <div key={k} className="md:contents">
+                <dt className="font-bold text-ouro">{k}</dt>
+                <dd className="text-white/90">{v}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-4 hidden text-sm text-white/75 md:block">
+            {minutosDeLeitura(h)} min de leitura · {h.fontes.length} fontes · {NOME_UF[h.uf]} · Para sala de aula: {h.salaDeAula}
           </p>
-          <h1 className="mt-3 font-serif text-5xl md:text-6xl font-extrabold leading-[1.05]">{h.nome}</h1>
-          <p className="mt-5 text-xl text-white/85">{h.gancho}</p>
-
-          <section aria-labelledby="ficha" className="mt-8 rounded-xl border border-ouro/40 p-5">
-            <h2 id="ficha" className="text-sm font-bold text-ouro">
-              Em 30 segundos
-            </h2>
-            <dl className="mt-3 grid grid-cols-[7.5rem_1fr] gap-x-4 gap-y-2">
-              {ficha.map(([k, v]) => (
-                <div key={k} className="contents">
-                  <dt className="font-bold text-ouro">{k}</dt>
-                  <dd className="text-white/90">{v}</dd>
-                </div>
-              ))}
-            </dl>
-            <p className="mt-4 text-sm text-white/70">
-              {minutosDeLeitura(h)} min de leitura · {h.fontes.length} fontes · {NOME_UF[h.uf]} · Para sala de aula: {h.salaDeAula}
-            </p>
-          </section>
-        </div>
+        </section>
       </div>
 
       <div className="mt-14 grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,320px)]">
@@ -114,7 +119,7 @@ export default function PaginaHeroi({ params }: Props) {
             {h.historia.map((p, k) => (
               <div key={k}>
                 <p>{p}</p>
-                {k === 0 && (
+                {k === 0 && mostrarDestaque && (
                   <figure className="my-10 border-l-4 border-ouro pl-6">
                     <blockquote className="font-serif text-2xl md:text-3xl font-bold italic leading-snug text-white">
                       {h.destaque.autor ? `“${h.destaque.texto}”` : h.destaque.texto}
@@ -140,23 +145,41 @@ export default function PaginaHeroi({ params }: Props) {
               ))}
             </ul>
             <p className="mt-4 text-sm text-white/70">
-              Publicado em {formatarData(h.publicadoEm)}. Achou um erro? Escreva pelo Instagram que corrigimos.
+              Publicado em {formatarData(h.publicadoEm)}. Achou um erro?{" "}
+              {EMAIL_CONTATO ? (
+                <>
+                  Escreva para <a href={`mailto:${EMAIL_CONTATO}`} className="text-ouro underline">{EMAIL_CONTATO}</a>.
+                </>
+              ) : (
+                "Escreva pelo Instagram que corrigimos."
+              )}
             </p>
           </section>
+
+          <div className="mt-10">
+            <EuNaoConhecia slug={h.slug} nome={h.nome} />
+          </div>
 
           <section aria-labelledby="compartilhar" className="mt-10">
             <h2 id="compartilhar" className="font-serif text-2xl font-bold">
               Conte para alguém
             </h2>
             <p className="mt-2 text-white/75">A placa sai pronta para story e post.</p>
-            <div className="mt-4">
+            <div className="mt-4 max-w-md">
+              <Placa heroi={h} />
+            </div>
+            <div className="mt-5">
               <Compartilhar slug={h.slug} nome={h.nome} gancho={h.gancho} url={url} />
             </div>
           </section>
 
-          <div className="mt-10">
-            <EuNaoConhecia slug={h.slug} nome={h.nome} />
-          </div>
+          <section aria-labelledby="receba" className="mt-10 rounded-xl bg-mataEscura p-6">
+            <h2 id="receba" className="font-serif text-2xl font-bold">
+              Receba um herói por semana
+            </h2>
+            <p className="mt-2 text-white/75">Uma história curta como esta, com as fontes. Dá para sair quando quiser.</p>
+            <Newsletter id="news-heroi" />
+          </section>
         </article>
 
         <aside className="space-y-10">
@@ -210,9 +233,9 @@ export default function PaginaHeroi({ params }: Props) {
               <ul className="mt-3 space-y-2">
                 {relacionados.map((r) => (
                   <li key={r.slug}>
-                    <a href={`/herois/${r.slug}`} className="text-ouro hover:underline">
+                    <Link href={`/herois/${r.slug}`} className="inline-block py-1 text-ouro hover:underline">
                       {r.nome}
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -222,14 +245,14 @@ export default function PaginaHeroi({ params }: Props) {
       </div>
 
       <nav aria-label="Navegação entre heróis" className="mt-16 grid gap-4 sm:grid-cols-2">
-        <a href={`/herois/${anterior.slug}`} className="block rounded-xl bg-mataEscura p-6 hover:brightness-110">
+        <Link href={`/herois/${anterior.slug}`} className="block rounded-xl bg-mataEscura p-6 hover:brightness-110">
           <span className="text-sm font-bold text-ouro">← Herói nº {anterior.numero}</span>
           <span className="mt-1 block font-serif text-2xl font-bold">{anterior.nome}</span>
-        </a>
-        <a href={`/herois/${proximo.slug}`} className="block rounded-xl bg-mataEscura p-6 text-right hover:brightness-110">
+        </Link>
+        <Link href={`/herois/${proximo.slug}`} className="block rounded-xl bg-mataEscura p-6 text-right hover:brightness-110">
           <span className="text-sm font-bold text-ouro">Herói nº {proximo.numero} →</span>
           <span className="mt-1 block font-serif text-2xl font-bold">{proximo.nome}</span>
-        </a>
+        </Link>
       </nav>
     </main>
   );

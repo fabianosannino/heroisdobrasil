@@ -208,7 +208,7 @@ export const herois: Heroi[] = [
       { titulo: "Câmara dos Deputados: Mulheres pioneiras", url: "https://www2.camara.leg.br/a-camara/visiteacamara/cultura-na-camara/arquivos/mulheres-pioneiras-elas-fizeram-historia" },
     ],
     publicadoEm: "2026-12-19",
-    retrato: false,
+    retrato: true,
   },
   {
     numero: 6,
@@ -248,7 +248,7 @@ export const herois: Heroi[] = [
       { titulo: "Revista Pesquisa Fapesp: A guerra dos Rosas", url: "https://revistapesquisa.fapesp.br/a-guerra-dos-rosas/" },
     ],
     publicadoEm: "2026-12-19",
-    retrato: false,
+    retrato: true,
   },
   {
     numero: 7,
@@ -1326,4 +1326,15 @@ export const minutosDeLeitura = (h: Heroi) =>
 
 export const SITE_URL = "https://www.heroisdobrasil.com.br";
 export const INSTAGRAM = "https://www.instagram.com/heroisdobrasil.com.br/";
+/** E-mail público de contato. Defina NEXT_PUBLIC_EMAIL_CONTATO na Vercel; vazio, o site mostra só o Instagram. */
+export const EMAIL_CONTATO = process.env.NEXT_PUBLIC_EMAIL_CONTATO ?? "";
+/** Nome de quem responde pelo projeto (controlador dos dados, na LGPD). Defina NEXT_PUBLIC_RESPONSAVEL. */
+export const RESPONSAVEL = process.env.NEXT_PUBLIC_RESPONSAVEL ?? "";
+
+/** Corta um texto no limite de caracteres sem partir palavras (descrições para busca). */
+export function resumo(t: string, max = 158) {
+  if (t.length <= max) return t;
+  const corte = t.slice(0, max - 1);
+  return corte.slice(0, corte.lastIndexOf(" ")).replace(/[,;:.]$/, "") + "…";
+}
 export const INSTAGRAM_DM = "https://ig.me/m/heroisdobrasil.com.br";
