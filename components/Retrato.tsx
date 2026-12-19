@@ -14,11 +14,11 @@ export function Retrato({ heroi, prioridade = false, className = "" }: { heroi: 
   if (!heroi.retrato)
     return (
       <div
-        className={`aspect-[3/4] w-full bg-gradient-to-br from-ouro to-[#7a5a0e] flex items-center justify-center ${className}`}
+        className={`aspect-[3/4] w-full bg-[#f4ecd6] flex items-center justify-center [container-type:inline-size] ${className}`}
         role="img"
         aria-label={`Monograma de ${heroi.nome}`}
       >
-        <span className="font-serif text-6xl font-extrabold text-mataEscura">{iniciais(heroi.nome)}</span>
+        <span className="font-serif text-[28cqw] font-extrabold leading-none text-mata">{iniciais(heroi.nome)}</span>
       </div>
     );
   return (

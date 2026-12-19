@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { INSTAGRAM_DM } from "@/lib/herois";
 
 type Estado = "parado" | "enviando" | "ok" | "erro" | "indisponivel";
@@ -36,7 +37,7 @@ export function Indicacao() {
 
   if (estado === "ok")
     return (
-      <div className="mt-8 text-lg">
+      <div role="status" className="mt-8 text-lg">
         <p className="font-bold">Obrigado! Vamos checar a história em duas fontes antes de publicar.</p>
         {codigo && (
           <p className="mt-2">
@@ -83,8 +84,14 @@ export function Indicacao() {
           {estado === "enviando" ? "Enviando…" : "Enviar indicação"}
         </button>
       </div>
+      <p className="text-sm md:col-span-2">
+        Os dados servem só para checar a história e dar retorno a você.{" "}
+        <Link href="/privacidade" className="font-bold underline">
+          Política de privacidade
+        </Link>
+      </p>
       {(estado === "erro" || estado === "indisponivel") && (
-        <p className="md:col-span-2">
+        <p role="alert" className="md:col-span-2">
           {estado === "erro" ? "Não deu certo agora." : "O formulário ainda não está ativo."} Você pode mandar a
           indicação pelo{" "}
           <a href={INSTAGRAM_DM} className="font-bold underline">
