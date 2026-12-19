@@ -1325,7 +1325,7 @@ export const minutosDeLeitura = (h: Heroi) =>
   Math.max(1, Math.round(h.historia.join(" ").split(/\s+/).length / 200));
 
 export const SITE_URL = "https://www.heroisdobrasil.com.br";
-export const INSTAGRAM = "https://www.instagram.com/heroisdobrasil.com.br/";
+export const INSTAGRAM = "https://www.instagram.com/heroisdobrasil_hb/";
 /** E-mail público de contato. Defina NEXT_PUBLIC_EMAIL_CONTATO na Vercel; vazio, o site mostra só o Instagram. */
 export const EMAIL_CONTATO = process.env.NEXT_PUBLIC_EMAIL_CONTATO ?? "";
 /** Nome de quem responde pelo projeto (controlador dos dados, na LGPD). Defina NEXT_PUBLIC_RESPONSAVEL. */
@@ -1337,4 +1337,4 @@ export function resumo(t: string, max = 158) {
   const corte = t.slice(0, max - 1);
   return corte.slice(0, corte.lastIndexOf(" ")).replace(/[,;:.]$/, "") + "…";
 }
-export const INSTAGRAM_DM = "https://ig.me/m/heroisdobrasil.com.br";
+export const INSTAGRAM_DM = "https://ig.me/m/heroisdobrasil_hb";

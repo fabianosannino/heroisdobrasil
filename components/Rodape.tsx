@@ -46,7 +46,7 @@ export function Rodape() {
           )}
           <p className="mt-1">
             <a href={INSTAGRAM} className="text-ouro hover:underline">
-              @heroisdobrasil.com.br
+              @heroisdobrasil_hb
             </a>
           </p>
           <p className="mt-1">

@@ -71,7 +71,7 @@ resumo vai por e-mail para `SOCIAL_AVISO_PARA` (ou `INDICACOES_PARA`).
 - Publicar um herói específico agora:
   `curl -H "Authorization: Bearer $ADMIN_TOKEN" "https://www.heroisdobrasil.com.br/api/social/publicar?slug=zilda-arns"`
 
-### Instagram (@heroisdobrasil.com.br)
+### Instagram (@heroisdobrasil_hb)
 1. developers.facebook.com → Criar app → caso de uso "Gerenciar mensagens e conteúdo no Instagram".
 2. Em "Configuração da API com login do Instagram", adicione a conta e gere o token (permissões
    `instagram_business_basic` e `instagram_business_content_publish`).

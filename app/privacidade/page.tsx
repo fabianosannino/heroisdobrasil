@@ -71,7 +71,7 @@ export default function Privacidade() {
           </>
         )}
         <a href={INSTAGRAM} className="font-bold text-ouro underline">
-          @heroisdobrasil.com.br
+          @heroisdobrasil_hb
         </a>
       </p>
     </main>

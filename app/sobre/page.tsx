@@ -31,7 +31,7 @@ export default function Sobre() {
       <p className="mt-12 text-white/80">
         Contato:{" "}
         <a href={INSTAGRAM} className="font-bold text-ouro underline">
-          @heroisdobrasil.com.br
+          @heroisdobrasil_hb
         </a>
       </p>
     </main>
