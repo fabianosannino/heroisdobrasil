@@ -16,21 +16,35 @@ export const publicacaoLigada = () => /^\s*["']?(true|1)["']?\s*$/i.test(process
 const comTempo = (ms: number) => ({ signal: AbortSignal.timeout(ms) });
 
 // ---------- Instagram ----------
-// INSTAGRAM_USER_ID: ID da conta profissional; INSTAGRAM_TOKEN: token de longa duração (60 dias).
-// O token renovado fica guardado no Upstash e é renovado sozinho a cada ~20 dias.
+// INSTAGRAM_USER_ID: ID da conta profissional; INSTAGRAM_TOKEN: token de longa duração.
+// Há dois tipos de token, conforme o login usado no app da Meta:
+//   "IG…"  (login do Instagram): usa graph.instagram.com e se renova sozinho a cada ~20 dias
+//          (o renovado fica guardado no Upstash);
+//   "EAA…" (login unificado / Login do Facebook para Empresas): usa graph.facebook.com e não se
+//          renova por aqui; o aviso de vencimento vem de INSTAGRAM_TOKEN_EXPIRES_AT.
 
-const IG = `https://graph.instagram.com/${process.env.INSTAGRAM_API_VERSION ?? "v23.0"}`;
+const versaoIG = () => process.env.INSTAGRAM_API_VERSION ?? "v23.0";
+/** Token do tipo Facebook (login unificado), que só funciona em graph.facebook.com. */
+export const tokenDoFacebook = (token: string) => token.trim().startsWith("EAA");
+const hostIG = (token: string) =>
+  `https://graph.${tokenDoFacebook(token) ? "facebook" : "instagram"}.com/${versaoIG()}`;
 const CHAVE_TOKEN_IG = "social:instagram:token";
 
 export const instagramAtivo = () => Boolean(process.env.INSTAGRAM_USER_ID && process.env.INSTAGRAM_TOKEN);
 
 async function tokenInstagram() {
-  let atual = process.env.INSTAGRAM_TOKEN!;
+  let atual = process.env.INSTAGRAM_TOKEN!.trim();
+  if (tokenDoFacebook(atual)) return atual;
   let renovadoEm = 0;
   if (kvAtivo()) {
     const salvo = await kv<string | null>("GET", CHAVE_TOKEN_IG);
-    if (salvo) ({ token: atual, renovadoEm } = JSON.parse(salvo) as { token: string; renovadoEm: number });
+    if (salvo) {
+      const guardado = JSON.parse(salvo) as { token: string; renovadoEm: number; origem?: string };
+      // Só usa o renovado se ele veio do token que está na Vercel agora (o token pode ter sido trocado).
+      if (guardado.origem === atual.slice(-12)) ({ token: atual, renovadoEm } = guardado);
+    }
   }
+  const origem = process.env.INSTAGRAM_TOKEN!.trim().slice(-12);
   if (kvAtivo() && Date.now() - renovadoEm > 20 * 864e5) {
     const r = await fetch(
       `https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${encodeURIComponent(atual)}`,
@@ -39,7 +53,7 @@ async function tokenInstagram() {
     if (r.ok) {
       const { access_token } = (await r.json()) as { access_token: string };
       atual = access_token;
-      await kv("SET", CHAVE_TOKEN_IG, JSON.stringify({ token: atual, renovadoEm: Date.now() }));
+      await kv("SET", CHAVE_TOKEN_IG, JSON.stringify({ token: atual, renovadoEm: Date.now(), origem }));
     }
   }
   return atual;
@@ -47,7 +61,7 @@ async function tokenInstagram() {
 
 async function ig(caminho: string, params: Record<string, string>, token: string, metodo = "POST") {
   const q = new URLSearchParams({ ...params, access_token: token });
-  const r = await fetch(`${IG}${caminho}${metodo === "GET" ? `?${q}` : ""}`, {
+  const r = await fetch(`${hostIG(token)}${caminho}${metodo === "GET" ? `?${q}` : ""}`, {
     method: metodo,
     ...(metodo === "POST" ? { body: q } : {}),
     cache: "no-store",
@@ -183,12 +197,17 @@ export async function publicarLinkedin(p: PostSocial) {
   return urn || "publicado";
 }
 
-/** Vencimento do token do LinkedIn (LINKEDIN_TOKEN_EXPIRES_AT, AAAA-MM-DD): dias que faltam, ou null. */
-export function diasParaVencerLinkedin(agora = new Date()) {
-  const v = process.env.LINKEDIN_TOKEN_EXPIRES_AT;
+/** Dias que faltam até a data AAAA-MM-DD da variável, ou null se ela não existir. */
+function diasAte(v: string | undefined, agora: Date) {
   if (!v || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return null;
   return Math.floor((Date.parse(`${v}T12:00:00-03:00`) - agora.getTime()) / 864e5);
 }
+
+/** Vencimento do token do LinkedIn (LINKEDIN_TOKEN_EXPIRES_AT, AAAA-MM-DD). */
+export const diasParaVencerLinkedin = (agora = new Date()) => diasAte(process.env.LINKEDIN_TOKEN_EXPIRES_AT, agora);
+
+/** Vencimento do token "EAA…" do Instagram (INSTAGRAM_TOKEN_EXPIRES_AT, AAAA-MM-DD); o "IG…" se renova sozinho. */
+export const diasParaVencerInstagram = (agora = new Date()) => diasAte(process.env.INSTAGRAM_TOKEN_EXPIRES_AT, agora);
 
 // ---------- Canais ----------
 

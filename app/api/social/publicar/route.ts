@@ -16,7 +16,15 @@
 
 import { NextResponse } from "next/server";
 import { kv, kvAtivo } from "@/lib/kv";
-import { CANAIS, ErroIncerto, diasParaVencerLinkedin, linkedinAtivo, publicacaoLigada } from "@/lib/redes";
+import {
+  CANAIS,
+  ErroIncerto,
+  diasParaVencerInstagram,
+  diasParaVencerLinkedin,
+  instagramAtivo,
+  linkedinAtivo,
+  publicacaoLigada,
+} from "@/lib/redes";
 import { montarPost, pautaDoDia, type PostSocial } from "@/lib/social";
 import { getHeroi, heroiDaSemana, semanaDe, type Heroi } from "@/lib/herois";
 import { enviarEmail, resendAtivo } from "@/lib/resend";
@@ -71,11 +79,13 @@ async function publicarHeroi(heroi: Heroi, chave: string, simular: boolean, soFa
 }
 
 function textoPrevia(post: PostSocial) {
-  const dias = diasParaVencerLinkedin();
-  const token =
-    linkedinAtivo() && dias !== null && dias <= 14
-      ? `\n\n⚠️ O token do LinkedIn vence em ${dias} dia(s) (LINKEDIN_TOKEN_EXPIRES_AT). Gere outro e atualize LINKEDIN_TOKEN na Vercel.`
+  const aviso = (rede: string, dias: number | null, ativo: boolean, vencimento: string, variavel: string) =>
+    ativo && dias !== null && dias <= 14
+      ? `\n\n⚠️ O token do ${rede} vence em ${dias} dia(s) (${vencimento}). Gere outro e atualize ${variavel} na Vercel.`
       : "";
+  const token =
+    aviso("LinkedIn", diasParaVencerLinkedin(), linkedinAtivo(), "LINKEDIN_TOKEN_EXPIRES_AT", "LINKEDIN_TOKEN") +
+    aviso("Instagram", diasParaVencerInstagram(), instagramAtivo(), "INSTAGRAM_TOKEN_EXPIRES_AT", "INSTAGRAM_TOKEN");
   const ligado = publicacaoLigada()
     ? ""
     : "\n\n⚠️ A publicação está desligada (SOCIAL_PUBLISH_ENABLED). Nada sairá amanhã.";

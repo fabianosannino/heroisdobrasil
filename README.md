@@ -85,7 +85,12 @@ incerto (a rede pode ter publicado: só avisa por e-mail, para conferir no perfi
 1. developers.facebook.com → Criar app → caso de uso "Gerenciar mensagens e conteúdo no Instagram".
 2. Em "Configuração da API com login do Instagram", adicione a conta e gere o token (permissões
    `instagram_business_basic` e `instagram_business_content_publish`).
-3. Na Vercel: `INSTAGRAM_USER_ID` e `INSTAGRAM_TOKEN` (Secret). O token é renovado sozinho a cada ~20 dias.
+3. Na Vercel: `INSTAGRAM_USER_ID` e `INSTAGRAM_TOKEN` (Secret). O código reconhece o tipo do token:
+   - `IG…` (login do Instagram): usa `graph.instagram.com` e é renovado sozinho a cada ~20 dias;
+   - `EAA…` (login unificado, como o do app "Conexão Sannino.com.br"): usa `graph.facebook.com` e não se
+     renova por aqui. Cadastre `INSTAGRAM_TOKEN_EXPIRES_AT` (AAAA-MM-DD) para a prévia de segunda avisar
+     quando faltarem 14 dias ou menos. O vencimento aparece no Depurador de tokens da Meta
+     (developers.facebook.com/tools/debug/accesstoken).
 
 ### LinkedIn (linkedin.com/company/heroisdobrasil)
 1. linkedin.com/developers → Criar app associado à página Heróis do Brasil e verificar o app pela página.
