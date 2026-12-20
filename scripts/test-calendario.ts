@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { acervo, escala, heroiDaSemana, noAr, semanaDe, publicado } from "../lib/herois";
 import { montarPost, pautaDoDia, proximasSemanas } from "../lib/social";
-import { escaparLinkedin } from "../lib/redes";
+import { escaparLinkedin, tokenDoFacebook } from "../lib/redes";
 
 const d = (iso: string) => new Date(iso);
 
@@ -49,3 +49,11 @@ assert.equal(escaparLinkedin("Oi (a) #HeróisDoBrasil"), "Oi \\(a\\) {hashtag|\\
 assert.equal(proximasSemanas(3, d("2026-12-20T12:00:00-03:00"))[0].data, "2026-12-22");
 
 console.log("ok: calendário e textos");
+
+// Tipo do token do Instagram decide o endereço da API.
+{
+  assert.equal(tokenDoFacebook("EAAabc123"), true);
+  assert.equal(tokenDoFacebook("  EAAabc123\n"), true);
+  assert.equal(tokenDoFacebook("IGAAabc123"), false);
+  console.log("ok: tipo do token do Instagram");
+}
