@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { EMAIL_CONTATO, getHeroi, herois, minutosDeLeitura, PILARES, resumo, rotaPilar, SITE_URL } from "@/lib/herois";
+import { acervo, EMAIL_CONTATO, getHeroi, noAr, publicado, minutosDeLeitura, PILARES, resumo, rotaPilar, SITE_URL } from "@/lib/herois";
 import { series, dataSerie } from "@/lib/series";
 import { DE_UF, rotaUF } from "@/lib/mapa";
 import { Placa } from "@/components/Placa";
@@ -13,14 +13,16 @@ import { EuNaoConhecia } from "@/components/EuNaoConhecia";
 type Props = { params: { slug: string } };
 
 export const dynamicParams = false;
+// Herói com publicação agendada fica fora do ar até o dia; a página se refaz de hora em hora.
+export const revalidate = 3600;
 
 export function generateStaticParams() {
-  return herois.map((h) => ({ slug: h.slug }));
+  return acervo.map((h) => ({ slug: h.slug }));
 }
 
 export function generateMetadata({ params }: Props): Metadata {
   const h = getHeroi(params.slug);
-  if (!h) return {};
+  if (!h || !publicado(h)) return {};
   return {
     title: h.nome,
     description: resumo(h.gancho),
@@ -34,7 +36,8 @@ const formatarData = (iso: string) =>
 
 export default function PaginaHeroi({ params }: Props) {
   const h = getHeroi(params.slug);
-  if (!h) notFound();
+  if (!h || !publicado(h)) notFound();
+  const herois = noAr();
 
   const ordem = [...herois].sort((a, b) => a.numero - b.numero);
   const i = ordem.indexOf(h);

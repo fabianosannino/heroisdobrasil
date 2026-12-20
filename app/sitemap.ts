@@ -1,8 +1,11 @@
 import type { MetadataRoute } from "next";
-import { herois, PILARES, rotaPilar, SITE_URL, type Pilar, type UF } from "@/lib/herois";
+import { noAr, PILARES, rotaPilar, SITE_URL, type Pilar, type UF } from "@/lib/herois";
 import { rotaUF } from "@/lib/mapa";
 
+export const revalidate = 3600;
+
 export default function sitemap(): MetadataRoute.Sitemap {
+  const herois = noAr();
   const ultima = herois.map((h) => h.publicadoEm).sort().at(-1);
   return [
     { url: SITE_URL, lastModified: ultima, changeFrequency: "weekly", priority: 1 },

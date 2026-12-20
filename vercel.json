@@ -3,5 +3,5 @@
   "buildCommand": "npm run build",
   "outputDirectory": ".next",
   "installCommand": "npm install",
-  "crons": [{ "path": "/api/social/publicar", "schedule": "0 13 * * *" }]
+  "crons": [{ "path": "/api/social/publicar", "schedule": "5 15 * * *" }]
 }

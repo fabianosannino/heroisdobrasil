@@ -1,12 +1,12 @@
 import { cartao, encurtar, ogSize } from "@/lib/og";
-import { getHeroi, herois, PILARES } from "@/lib/herois";
+import { acervo, getHeroi, PILARES } from "@/lib/herois";
 
 export const alt = "Heróis do Brasil";
 export const size = ogSize;
 export const contentType = "image/png";
 
 export function generateStaticParams() {
-  return herois.map((h) => ({ slug: h.slug }));
+  return acervo.map((h) => ({ slug: h.slug }));
 }
 
 export default function Image({ params }: { params: { slug: string } }) {

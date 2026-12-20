@@ -59,6 +59,8 @@ export type Heroi = {
   aviso?: string;
   /** Indicação para uso em sala de aula. */
   salaDeAula: string;
+  /** Vídeo vertical (MP4, endereço público) para Reels e stories. Sem ele, as redes recebem a placa estática. */
+  video?: string;
   /** Pista sem o nome, usada no quiz. */
   pista: string;
   fontes: Fonte[];

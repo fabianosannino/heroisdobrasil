@@ -54,22 +54,32 @@ Etapas: `recebida`, `checando`, `aprovada`, `publicada`, `arquivada` (com `"nota
 
 ## Publicação nas redes
 
-Todo dia às 10h (Brasília) a Vercel Cron chama `/api/social/publicar`, que publica:
+**Quando.** Toda terça, 12h de Brasília, começa uma semana: o site troca o herói da semana e a rotina
+(`/api/social/publicar`, Vercel Cron diária às 12h05) publica esse herói no Instagram (post e story) e na
+página do LinkedIn. Na segunda, chega por e-mail a prévia do post de terça. Se uma rede falhar, a rotina
+tenta de novo nos dias seguintes, até o fim da semana.
 
-- o **herói da semana** (o mesmo da home), uma vez por semana;
-- todo **herói novo** no dia do seu `publicadoEm` (datas posteriores a 2026-12-19).
+**Qual herói.** A fila fica em `lib/herois.ts` (`escala`): primeiro os heróis novos (com `publicadoEm`
+depois de 19/12/2026), na ordem em que entram no site; sem herói novo na semana, o próximo do acervo de
+lançamento, pela numeração. Os 32 heróis do lançamento garantem 32 semanas de reserva. Quando todos já
+saíram, a fila recomeça. Herói com `publicadoEm` no futuro fica fora do site até o dia (as páginas se
+refazem de hora em hora), então um lote pode entrar no código de uma vez e aparecer um por semana.
 
-Canais: post e story no Instagram e post com imagem na página do LinkedIn. Cada canal só liga quando
-suas variáveis existem (veja `.env.example`). O Upstash guarda o que já saiu, para nunca repetir, e um
-resumo vai por e-mail para `SOCIAL_AVISO_PARA` (ou `INDICACOES_PARA`).
+**O que.** Textos em `lib/social.ts`: legenda do Instagram (com link na bio), post da página do LinkedIn
+(sem link no texto) e primeiro comentário da página com o link do herói e do formulário de indicação.
+Imagens: `/social/<slug>/post.jpg` e `/social/<slug>/story.jpg`. Com o campo `video` preenchido no herói
+(MP4 vertical em endereço público), o Instagram publica Reels e story em vídeo; o LinkedIn segue com a imagem.
 
-- Dados prontos para publicar à mão ou por n8n/Make/Buffer: `GET /api/social` (herói da semana) ou
-  `GET /api/social?slug=heley-de-abreu`.
-- Imagens em JPEG para as redes: `/social/<slug>/post.jpg` e `/social/<slug>/story.jpg`.
-- Testar sem publicar:
-  `curl -H "Authorization: Bearer $ADMIN_TOKEN" "https://www.heroisdobrasil.com.br/api/social/publicar?simular=1"`
-- Publicar um herói específico agora:
-  `curl -H "Authorization: Bearer $ADMIN_TOKEN" "https://www.heroisdobrasil.com.br/api/social/publicar?slug=zilda-arns"`
+**Consultas.** `GET /api/social` (post do herói da semana), `GET /api/social?slug=…`,
+`GET /api/social/agenda?semanas=12` (calendário). Com `Authorization: Bearer $ADMIN_TOKEN`:
+`/api/social/publicar?simular=1`, `?previa=1` (manda a prévia agora) e `?slug=…` (publica um herói fora do
+calendário). Testes: `npx tsx scripts/test-calendario.ts`.
+
+**Interruptor.** Sem `SOCIAL_PUBLISH_ENABLED=true`, nada é postado: a rotina só simula, e a prévia de
+segunda avisa que a publicação está desligada.
+
+**Registro.** No Upstash, por rede e semana: publicado (nunca repete), falhou (repete no dia seguinte) e
+incerto (a rede pode ter publicado: só avisa por e-mail, para conferir no perfil).
 
 ### Instagram (@heroisdobrasil_hb)
 1. developers.facebook.com → Criar app → caso de uso "Gerenciar mensagens e conteúdo no Instagram".
@@ -80,5 +90,8 @@ resumo vai por e-mail para `SOCIAL_AVISO_PARA` (ou `INDICACOES_PARA`).
 ### LinkedIn (linkedin.com/company/heroisdobrasil)
 1. linkedin.com/developers → Criar app associado à página Heróis do Brasil e verificar o app pela página.
 2. Pedir o produto **Community Management API** (permissão `w_organization_social`).
-3. Com a aprovação, gerar o token de um administrador da página e cadastrar `LINKEDIN_TOKEN` e
-   `LINKEDIN_ORG` (`urn:li:organization:<ID>`). O token do LinkedIn vence em 60 dias.
+3. Com a aprovação, gerar o token de um administrador da página e cadastrar `LINKEDIN_TOKEN`,
+   `LINKEDIN_ORG` (`urn:li:organization:<ID>`) e `LINKEDIN_TOKEN_EXPIRES_AT` (AAAA-MM-DD). O token vence em
+   60 dias; a prévia de segunda avisa quando faltarem 14 dias ou menos.
+   Atalho: o app do LinkedIn que publica pelo sannino.com.br, se tiver o Community Management API, também
+   serve aqui: um token dele, gerado por quem administra a página, publica em qualquer página que essa pessoa administre.

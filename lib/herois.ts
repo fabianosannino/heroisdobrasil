@@ -3,7 +3,8 @@ export * from "./tipos";
 
 // Só entram heróis com os fatos checados em pelo menos duas fontes (ver aba Regras da planilha).
 // Retratos: ilustrações geradas por IA, guardadas em /acervo/imagens; a versão do site fica em /public/herois.
-export const herois: Heroi[] = [
+/** Todos os heróis cadastrados, inclusive os com publicação agendada (publicadoEm no futuro). */
+export const acervo: Heroi[] = [
   {
     numero: 1,
     slug: "heley-de-abreu",
@@ -1311,15 +1312,57 @@ export const herois: Heroi[] = [
   },
 ];
 
-export const getHeroi = (slug: string) => herois.find((h) => h.slug === slug);
+export const getHeroi = (slug: string) => acervo.find((h) => h.slug === slug);
 
-/** Herói da semana: gira pela série a cada semana desde o lançamento (19/12/2026). */
-export function heroiDaSemana(hoje = new Date()) {
-  const inicio = Date.UTC(2026, 11, 19);
-  const semanas = Math.max(0, Math.floor((hoje.getTime() - inicio) / (7 * 864e5)));
-  const ordem = [...herois].sort((a, b) => a.numero - b.numero);
-  return ordem[semanas % ordem.length];
+/** Dia de hoje no horário de Brasília (AAAA-MM-DD). */
+export const hojeBrasil = (agora = new Date()) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(agora);
+
+/** Um herói aparece no site a partir do dia do seu publicadoEm (horário de Brasília). */
+export const publicado = (h: Heroi, agora = new Date()) => h.publicadoEm <= hojeBrasil(agora);
+
+/** Heróis já no ar. Use sempre esta função nas páginas, nunca o acervo inteiro. */
+export const noAr = (agora = new Date()) => acervo.filter((h) => publicado(h, agora));
+
+// ---------- Calendário semanal ----------
+// Toda terça, 12h de Brasília (15h UTC), começa uma semana: o site troca o "herói da semana" e a
+// rotina publica esse herói no Instagram e no LinkedIn. A primeira semana começa em 22/12/2026.
+// Fila: primeiro os heróis novos (publicadoEm depois do lançamento), na ordem em que entram no site;
+// sem herói novo, o próximo do acervo de lançamento, pela numeração. Quando todos já saíram, recomeça.
+
+/** Data do lançamento: os heróis com esta data formam o acervo inicial. */
+export const LANCAMENTO = "2026-12-19";
+export const PRIMEIRA_SEMANA = Date.UTC(2026, 11, 22, 15);
+const SEMANA = 7 * 864e5;
+
+export const semanaDe = (agora = new Date()) => Math.max(0, Math.floor((agora.getTime() - PRIMEIRA_SEMANA) / SEMANA));
+export const inicioDaSemana = (n: number) => new Date(PRIMEIRA_SEMANA + n * SEMANA);
+
+/** Herói de cada semana, da semana 0 até a semana `ate` (inclusive). */
+export function escala(ate: number): Heroi[] {
+  const inicial = acervo.filter((h) => h.publicadoEm <= LANCAMENTO).sort((a, b) => a.numero - b.numero);
+  const novos = acervo
+    .filter((h) => h.publicadoEm > LANCAMENTO)
+    .sort((a, b) => a.publicadoEm.localeCompare(b.publicadoEm) || a.numero - b.numero);
+  const usados = new Set<string>();
+  const saida: Heroi[] = [];
+  for (let n = 0; n <= ate; n++) {
+    const dia = hojeBrasil(inicioDaSemana(n));
+    const proximo = () =>
+      novos.find((h) => h.publicadoEm <= dia && !usados.has(h.slug)) ?? inicial.find((h) => !usados.has(h.slug));
+    let h = proximo();
+    if (!h) {
+      usados.clear();
+      h = proximo()!;
+    }
+    usados.add(h.slug);
+    saida.push(h);
+  }
+  return saida;
 }
+
+/** Herói da semana: o mesmo na home, no quiz e nas redes. */
+export const heroiDaSemana = (agora = new Date()) => escala(semanaDe(agora)).at(-1)!;
 
 export const minutosDeLeitura = (h: Heroi) =>
   Math.max(1, Math.round(h.historia.join(" ").split(/\s+/).length / 200));

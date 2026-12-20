@@ -1,4 +1,4 @@
-import { herois, heroiDaSemana } from "./herois";
+import { noAr, heroiDaSemana } from "./herois";
 
 export type Pergunta = { pista: string; certa: string; opcoes: { slug: string; nome: string }[] };
 
@@ -11,6 +11,7 @@ function aleatorio(semente: number) {
 /** Quiz da semana: o herói da semana e mais dois, cada um com três opções. */
 export function quizDaSemana(hoje = new Date()): Pergunta[] {
   const principal = heroiDaSemana(hoje);
+  const herois = noAr(hoje);
   const semana = Math.floor(hoje.getTime() / (7 * 864e5));
   const r = aleatorio(semana);
   const outros = herois.filter((h) => h.slug !== principal.slug).sort(() => r() - 0.5).slice(0, 2);

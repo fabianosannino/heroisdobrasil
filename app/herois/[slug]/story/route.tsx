@@ -1,10 +1,10 @@
 import { placaImagem } from "@/lib/og";
-import { getHeroi, herois } from "@/lib/herois";
+import { acervo, getHeroi } from "@/lib/herois";
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return herois.map((h) => ({ slug: h.slug }));
+  return acervo.map((h) => ({ slug: h.slug }));
 }
 
 export async function GET(_: Request, { params }: { params: { slug: string } }) {

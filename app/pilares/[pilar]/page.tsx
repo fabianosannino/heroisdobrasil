@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { herois, PILARES, rotaPilar, SITE_URL, SLUG_PILAR, type Pilar } from "@/lib/herois";
+import { noAr, PILARES, rotaPilar, SITE_URL, SLUG_PILAR, type Pilar } from "@/lib/herois";
 import { CartaoHeroi } from "@/components/CartaoHeroi";
 
 type Props = { params: { pilar: string } };
 
 const TODOS = Object.keys(PILARES) as Pilar[];
 const ler = (slug: string) => TODOS.find((p) => SLUG_PILAR[p] === slug) ?? null;
-const doPilar = (p: Pilar) => herois.filter((h) => h.pilar === p).sort((a, b) => a.numero - b.numero);
+export const revalidate = 3600;
+
+const doPilar = (p: Pilar) => noAr().filter((h) => h.pilar === p).sort((a, b) => a.numero - b.numero);
 
 export const dynamicParams = false;
 export const generateStaticParams = () => TODOS.map((p) => ({ pilar: SLUG_PILAR[p] }));
